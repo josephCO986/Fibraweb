@@ -1,0 +1,142 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Logo o título -->
+    <div class="login-header">
+      <h1>Fibraweb</h1>
+      <p>Inicia sesión en tu cuenta</p>
+    </div>
+
+    <!-- Formulario de login -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      
+      <!-- Código de Usuario -->
+      <div class="form-group">
+        <label for="code" class="form-label">
+          Código de Usuario
+          <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="code"
+          formControlName="code"
+          class="form-control"
+          [class.error]="hasError('code')"
+          placeholder="Ej: jcabrera"
+          autocomplete="username"
+        />
+        <span class="error-message" *ngIf="hasError('code')">
+          {{ getErrorMessage('code') }}
+        </span>
+      </div>
+
+      <!-- Contraseña -->
+      <div class="form-group">
+        <label for="password" class="form-label">
+          Contraseña
+          <span class="required">*</span>
+        </label>
+        <div class="password-input-wrapper">
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            id="password"
+            formControlName="password"
+            class="form-control"
+            [class.error]="hasError('password')"
+            placeholder="••••••••"
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="toggle-password"
+            (click)="togglePasswordVisibility()"
+            [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          >
+            <span *ngIf="!showPassword">👁️</span>
+            <span *ngIf="showPassword">👁️‍🗨️</span>
+          </button>
+        </div>
+        <span class="error-message" *ngIf="hasError('password')">
+          {{ getErrorMessage('password') }}
+        </span>
+      </div>
+
+      <!-- Estado ID -->
+      <div class="form-group">
+        <label for="estado_id" class="form-label">
+          Estado
+          <span class="required">*</span>
+        </label>
+        <input
+          type="text"
+          id="estado_id"
+          formControlName="estado_id"
+          class="form-control"
+          [class.error]="hasError('estado_id')"
+          placeholder="Ej: 01"
+        />
+        <span class="error-message" *ngIf="hasError('estado_id')">
+          {{ getErrorMessage('estado_id') }}
+        </span>
+      </div>
+
+      <!-- Recordarme -->
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            formControlName="rememberMe"
+            class="form-checkbox"
+          />
+          <span>Recordarme</span>
+        </label>
+        <a href="#" class="forgot-password">¿Olvidaste tu contraseña?</a>
+      </div>
+
+      <!-- Mensaje de error -->
+      <div class="error-notification" *ngIf="errorMessage">
+        <div class="error-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        </div>
+        <div class="error-content">
+          <div class="error-title">Error de autenticación</div>
+          <div class="error-message">{{ errorMessage }}</div>
+        </div>
+      </div>
+
+      <!-- Botones -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn-primary"
+          [disabled]="loading"
+        >
+          <span *ngIf="!loading">Iniciar Sesión</span>
+          <span *ngIf="loading" class="loading-spinner">
+            <svg class="spinner" viewBox="0 0 50 50">
+              <circle class="path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+            </svg>
+            Iniciando...
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="loginDemo()"
+          [disabled]="loading"
+        >
+          Probar Demo
+        </button>
+      </div>
+    </form>
+
+    <!-- Link para registrarse -->
+    <div class="login-footer">
+      <p>¿No tienes cuenta? <a href="#" class="register-link">Regístrate aquí</a></p>
+    </div>
+  </div>
+</div>

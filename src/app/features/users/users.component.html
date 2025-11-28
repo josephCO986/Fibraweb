@@ -1,0 +1,208 @@
+<div class="users-container">
+  <!-- Header -->
+  <div class="users-header">
+    <div class="header-left">
+      <h1>Gestión de Usuarios</h1>
+      <p class="subtitle">Administra los usuarios del sistema</p>
+    </div>
+    <button class="btn-primary" (click)="openModal()">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      Nuevo Usuario
+    </button>
+  </div>
+
+  <!-- Search and filters -->
+  <div class="filters-section">
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.35-4.35"/>
+      </svg>
+      <input 
+        type="text" 
+        placeholder="Buscar por nombre, código o email..." 
+        [(ngModel)]="searchTerm"
+      />
+    </div>
+  </div>
+
+  <!-- Users table -->
+  <div class="table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>Código</th>
+          <th>Nombre</th>
+          <th>Email</th>
+          <th>Rol</th>
+          <th>Estado</th>
+          <th>Fecha Creación</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of filteredUsers">
+          <td>
+            <span class="code-badge">{{ user.code }}</span>
+          </td>
+          <td>
+            <div class="user-cell">
+              <div class="user-avatar-small">{{ user.name.charAt(0) }}</div>
+              <span class="user-name">{{ user.name }}</span>
+            </div>
+          </td>
+          <td>{{ user.email }}</td>
+          <td>
+            <span class="role-badge" [class.admin]="user.role === 'admin'">
+              {{ user.role === 'admin' ? 'Administrador' : 'Usuario' }}
+            </span>
+          </td>
+          <td>
+            <span class="status-badge" [class.active]="user.status === 'active'">
+              {{ user.status === 'active' ? 'Activo' : 'Inactivo' }}
+            </span>
+          </td>
+          <td>{{ user.createdAt | date:'dd/MM/yyyy' }}</td>
+          <td>
+            <div class="action-buttons">
+              <button class="btn-icon" (click)="openModal(user)" title="Editar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                </svg>
+              </button>
+              <button class="btn-icon delete" (click)="deleteUser(user)" title="Eliminar">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+              </button>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="empty-state" *ngIf="filteredUsers.length === 0">
+      <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <h3>No se encontraron usuarios</h3>
+      <p>Intenta con otro término de búsqueda</p>
+    </div>
+  </div>
+
+  <!-- Modal de crear/editar usuario -->
+  <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h2>{{ editingUser ? 'Editar Usuario' : 'Nuevo Usuario' }}</h2>
+        <button class="close-btn" (click)="closeModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form [formGroup]="userForm" (ngSubmit)="saveUser()" class="modal-body">
+        <!-- Mensajes de error y éxito -->
+        <div class="alert alert-error" *ngIf="errorMessage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="15" y1="9" x2="9" y2="15"></line>
+            <line x1="9" y1="9" x2="15" y2="15"></line>
+          </svg>
+          {{ errorMessage }}
+        </div>
+
+        <div class="alert alert-success" *ngIf="successMessage">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+            <polyline points="22 4 12 14.01 9 11.01"></polyline>
+          </svg>
+          {{ successMessage }}
+        </div>
+
+        <div class="form-group">
+          <label for="code" class="form-label">
+            Código de Usuario <span class="required">*</span>
+          </label>
+          <input
+            type="text"
+            id="code"
+            formControlName="code"
+            class="form-control"
+            [class.error]="hasError('code')"
+            placeholder="Ej: Juceda"
+          />
+          <span class="error-message" *ngIf="hasError('code')">
+            {{ getErrorMessage('code') }}
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="password" class="form-label">
+            Contraseña <span class="required" *ngIf="!editingUser">*</span>
+          </label>
+          <input
+            type="password"
+            id="password"
+            formControlName="password"
+            class="form-control"
+            [class.error]="hasError('password')"
+            placeholder="Ej: jo3122"
+          />
+          <span class="error-message" *ngIf="hasError('password')">
+            {{ getErrorMessage('password') }}
+          </span>
+          <small class="form-hint" *ngIf="editingUser">Dejar en blanco para mantener la contraseña actual</small>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="tipoUser" class="form-label">
+              Tipo de Usuario <span class="required">*</span>
+            </label>
+            <select
+              id="tipoUser"
+              formControlName="tipoUser"
+              class="form-control"
+            >
+              <option value="1">Administrador</option>
+              <option value="2">Usuario</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="estado_Id" class="form-label">
+              Estado <span class="required">*</span>
+            </label>
+            <select
+              id="estado_Id"
+              formControlName="estado_Id"
+              class="form-control"
+            >
+              <option value="01">Activo</option>
+              <option value="02">Inactivo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeModal()" [disabled]="loading">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary" [disabled]="loading">
+            <span *ngIf="!loading">{{ editingUser ? 'Actualizar' : 'Crear Usuario' }}</span>
+            <span *ngIf="loading">Guardando...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
